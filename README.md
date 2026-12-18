@@ -13,7 +13,7 @@ The project started as a university assignment (Analityka Gospodarcza, Uniwersyt
 - *Me, after the course:* analysis by place of residence, fixing the counting method (per household), checking missing-value codes, variable dictionary in Python, this documentation.
 
 ## Tools
-- Microsoft SQL Server 2022, SSMS (T-SQL: joins, `CASE`, `COUNT(DISTINCT ...)`, views, primary/foreign keys)
+- Microsoft SQL Server 2022, SSMS (SQL: joins, `UNION ALL`, CTEs, `CASE`, `COUNT(DISTINCT ...)`, self-join, views, primary/foreign keys)
 - Python (`pandas`, `pyreadstat`) – extracting the variable dictionary from the original SPSS files
 
 ## Database structure
@@ -29,7 +29,10 @@ The raw survey data was imported into SQL Server and turned into a proper relati
 1. **Data types and constraints** (`01_budowa_bazy.sql`) – ID columns (`numer_gd`, `NUMER_OSOBY`) changed to `NOT NULL`; primary keys on `numer_gd` in the household tables.
 2. **Data cleaning** (`02_czyszczenie_danych.sql`) – referential integrity check found **174 household IDs** in the individual tables with no matching household; the invalid rows were removed, and duplicates were checked before adding keys.
 3. **Keys** (`02_czyszczenie_danych.sql`) – composite primary keys (`NUMER_GD`, `NUMER_OSOBY`) in the individual tables; foreign keys from each `_indw` table to its `_gosp` table, and from the 2009/2015 household tables to 2005, so households can be tracked across waves.
-4. **Analytical views** (`03_analiza.sql`) – percentages by education and by place of residence.
+4. **Analytical views** (`03_analiza.sql`) – three views instead of one view per year and question:
+   - `v_dane_panel` – a base view that combines all three waves with `UNION ALL` and renames each wave's columns to common names (`rok`, `numer_gd`, `kod_wyksztalcenia`, `kod_klasy`, `lekarz`, `leki`),
+   - `v_rezygnacje_wg_wyksztalcenia` and `v_rezygnacje_wg_miejscowosci` – built on the base view with a CTE; each returns all years and both questions in one table (% of households, with a separate base for each question).
+   - A comparison query joins the education view to itself to show the change between 2005 and 2015 in percentage points.
 5. **First exploratory views** (`04_tabele_pomocnicze.sql`) – simple counts of people in households that gave up treatment, by education (the first step of the analysis, later replaced by the percentage views).
 
 ## Variables used
@@ -68,7 +71,9 @@ Answer codes: 1 = yes, 2 = no, 3 = no such need, -8 = no data, -9 = not applicab
 | City below 20k | 17.3 | 14.2 | 12.0 | 31.9 | 20.3 | 14.3 |
 | Village | 17.4 | 14.9 | 12.2 | 35.8 | 23.2 | 15.4 |
 
-Screenshots of the query results: [doctor by education](screenshots/wyniki_lekarz_wyksztalcenie.png), [medicines by education](screenshots/wyniki_leki_wyksztalcenie.png), [doctor by place](screenshots/wyniki_lekarz_miejscowosc.png), [medicines by place](screenshots/wyniki_leki_miejscowosc.png).
+Screenshots of the query results: [by education](screenshots/wyniki_wyksztalcenie.png), [by place of residence](screenshots/wyniki_miejscowosc.png), [change 2005 vs 2015](screenshots/zmiana_2005_2015.png).
+
+![Change 2005 vs 2015](screenshots/zmiana_2005_2015.png)
 
 ## Key findings
 1. **Education matters most.** In every wave, households with primary education gave up medicines 2–3 times more often than those with higher education (2015: 19.6% vs 6.5%).
@@ -81,7 +86,7 @@ Screenshots of the query results: [doctor by education](screenshots/wyniki_lekar
 |---|---|
 | `01_budowa_bazy.sql` | NOT NULL constraints and primary keys in household tables |
 | `02_czyszczenie_danych.sql` | Data cleaning, primary and foreign keys |
-| `03_analiza.sql` | Analytical views (education, place of residence) and queries |
+| `03_analiza.sql` | Base view combining all waves, analytical views (education, place of residence), 2005 vs 2015 comparison |
 | `04_tabele_pomocnicze.sql` | First exploratory views (counts) |
 | `slownik_zmiennych.py` | Python script exporting variable names and labels from the SPSS files to Excel |
 | `slownik_gd.xlsx`, `slownik_ind.xlsx` | Variable dictionaries (household / individual): column codes with question descriptions |
