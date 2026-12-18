@@ -90,5 +90,8 @@ Screenshots of the query results: [doctor by education](screenshots/wyniki_lekar
 ## Data availability
 The raw survey data is not included in this repository (file size and data licence). The *Diagnoza Społeczna* datasets are distributed for research purposes by the Social Monitoring Council. With the data imported into SQL Server, the scripts can be run in order `01` → `04`.
 
+## Author
+Szymon Bochenek – [LinkedIn](https://www.linkedin.com/in/szymon-bochenek-48b16641a/)
+
 ---
 Data source: *Diagnoza Społeczna* – Rada Monitoringu Społecznego, panel survey of Polish households.
